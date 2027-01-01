@@ -1,30 +1,22 @@
 # SDDM OVERDOSE
 
-<audio id="sddm-click-sound" src="./Sounds/buttom.ogg" preload="auto"></audio>
+![](./Previews/discover.png)
 
 # 这是什么
 
 这是[主播女孩重度依赖](https://needygirl-anime.com/)风格的主题哦！
 
-现在，它支持<font color=#fdebfd id="sddm-sound-trigger">**音效**</font>
+支持<font color=#fdebfd>**音效**</font>！
 
-<script>
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#sddm-sound-trigger')) {
-    const sound = document.getElementById('sddm-click-sound');
-    if (sound) {
-      sound.currentTime = 0;
-      sound.play().catch(err => console.error('播放失败:', err));
-    }
-  }
-});
-</script>
-
-### <font color=#815cda>**✟升天✟**</font>
 
 # FAQ
 
-## 
+## 调整缩放比率
+
+修改`config.conf`即可实现：
+```
+Scale=2 # 放大2倍
+```
 
 ## 没有音效
 
@@ -37,3 +29,7 @@ sudo machinectl shell sddm@ /bin/bash
 systemctl --user --now enable pipewire.socket pipewire.service wireplumber.service
 exit
 ```
+
+---
+
+### <font color=#815cda>**✟升天✟**</font>
