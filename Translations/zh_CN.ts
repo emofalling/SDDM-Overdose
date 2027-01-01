@@ -16,7 +16,7 @@
     <message>
         <location filename="../Main.qml" line="268"/>
         <source>Login</source>
-        <translation>登录</translation>
+        <translation type="unfinished">登录</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="286"/>
@@ -46,12 +46,13 @@
     <message>
         <location filename="../Main.qml" line="446"/>
         <source>Restart</source>
-        <translation>重启</translation>
+        <translation type="unfinished">重启</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="446"/>
         <source>Suspend</source>
-        <translation>挂起</translation>
+        <translatorcomment>睡眠/挂起</translatorcomment>
+        <translation type="unfinished">睡眠</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="446"/>
@@ -66,7 +67,7 @@
     <message>
         <location filename="../Main.qml" line="509"/>
         <source>Login Success!</source>
-        <translation>登录成功！</translation>
+        <translation type="unfinished">登录成功！</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="518"/>

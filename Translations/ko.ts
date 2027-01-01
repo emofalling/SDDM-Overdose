@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="ko">
+<TS version="2.1" language="ko_KR">
 <context>
     <name>Main</name>
     <message>
         <location filename="../Main.qml" line="227"/>
         <source>Username</source>
-        <translation>사용자 이름</translation>
+        <translation type="unfinished">사용자 이름</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="243"/>
         <source>Password</source>
-        <translation>비밀번호</translation>
+        <translation type="unfinished">비밀번호</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="268"/>
         <source>Login</source>
-        <translation>로그인</translation>
+        <translation type="unfinished">로그인</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="286"/>
@@ -41,7 +41,7 @@
     <message>
         <location filename="../Main.qml" line="446"/>
         <source>Shutdown</source>
-        <translation>종료</translation>
+        <translation type="unfinished">종료</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="446"/>

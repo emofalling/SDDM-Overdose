@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="ja">
+<TS version="2.1" language="ja_JP">
 <context>
     <name>Main</name>
     <message>
         <location filename="../Main.qml" line="227"/>
         <source>Username</source>
-        <translation>ユーザー名</translation>
+        <translation type="unfinished">ユーザー名</translation>
     </message>
     <message>
         <location filename="../Main.qml" line="243"/>

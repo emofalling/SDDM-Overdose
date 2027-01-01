@@ -7,8 +7,6 @@ import "Widgets" as Widgets
 
 import org.kde.plasma.private.keyboardindicator as KI
 
-
-
 Rectangle {
 
     id: root
@@ -148,14 +146,72 @@ Rectangle {
         }
     }
 
+    Loader {
+        id: virtualKeyboardLoader
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        z: 900
+
+        // config.conf 里把 VirtualKeyboard 设为 false 可以彻底关掉键盘面板
+        source: String(config.VirtualKeyboard) === "false" ? "" : "Widgets/VirtualKeyboard.qml"
+
+        onStatusChanged: {
+            if (status === Loader.Error)
+                console.warn("VirtualKeyboard: 虚拟键盘面板加载失败（未安装 qtvirtualkeyboard？）")
+        }
+    }
+
+    // 键盘是否正在展开
+    readonly property bool keyboardVisible: virtualKeyboardLoader.item !== null
+                                           && virtualKeyboardLoader.item.active
+
+    // 键盘当前占用的高度（未展开时为 0），供界面避让
+    readonly property real keyboardHeight: virtualKeyboardLoader.item !== null
+                                           ? virtualKeyboardLoader.item.keyboardHeight : 0
+
+    property bool virtualKeyboardAvailable: false
+
+    onKeyboardVisibleChanged: {
+        if (keyboardVisible)
+            virtualKeyboardAvailable = true
+        console.log("VirtualKeyboard: " + (keyboardVisible ? "展开" : "收起")
+                    + "，面板高度 " + virtualKeyboardLoader.item.panelHeight)
+    }
+
+    // 点击空白处收起键盘（触摸屏上的常见习惯），仅在键盘展开时生效
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.keyboardVisible
+        onClicked: Qt.inputMethod.hide()
+    }
+
+    // 键盘展开后，登录区按剩余空间等比缩小，避免被键盘挡住
+    readonly property real loginFitScale: {
+        if (!root.keyboardVisible || loginColumn.height <= 0)
+            return 1
+        var available = root.height - root.keyboardHeight - bottomTab.height - 8 * config.Scale
+        // 别缩得太小，实在放不下就让内容被键盘盖住一部分（总比看不清强）
+        return Math.max(0.5, Math.min(1, available / loginColumn.height))
+    }
+
+    // 密码是否临时以明文显示（由输入框右侧的眼睛按钮切换）
+    property bool passwordRevealed: false
 
     Rectangle {
         id: loginRect
         width: parent.width * 0.2
-        anchors.centerIn: parent
+        // 键盘展开时，登录区在键盘上方的剩余空间里重新居中
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -root.keyboardHeight / 2
+        transformOrigin: Item.Center
+        scale: root.loginFitScale
         // color: "#fdfdfd"
         // radius: 20
         Column {
+            id: loginColumn
             anchors.centerIn: parent
             width: parent.width
             spacing: 12 * config.Scale
@@ -242,6 +298,9 @@ Rectangle {
                 id: passwordField
                 placeholderText: qsTr("Password")
 
+                // 默认以圆点显示，右边的眼睛按钮可以临时切成明文
+                echoMode: root.passwordRevealed ? TextInput.Normal : TextInput.Password
+
                 anchors.left: parent ? parent.left : undefined
                 anchors.right: parent ? parent.right : undefined
                 anchors.leftMargin: 20 * config.Scale
@@ -283,6 +342,8 @@ Rectangle {
                     }
                     loginRect.enabled = false
                     sessionMenuTrigger.enabled = false
+                    // 提交后把密码重新藏起来，别留在明文状态
+                    root.passwordRevealed = false
                     infoText.text = qsTr("Logging in...")
                     infoText.color = "#4e28cc"
                     // delayLogin_debug.start()
@@ -297,6 +358,38 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.family: pixelFont.name
 
+            }
+        }
+
+        // 密码显示/隐藏按钮，贴在密码输入框右边。
+        // 之所以放在 loginRect 里而不是 Column 里：Column 会接管子项的位置，
+        // 水平锚点会被忽略，所以这里用 x/y 跟着登录列走，
+        // 密码输入框自己的锚点和宽度完全不动。
+        Widgets.PixelImageButton {
+            id: passwordToggle
+
+            // 登录列在 loginRect 里水平居中，且宽度与 loginRect 相同，
+            // 所以 passwordField.x 就是它相对 loginRect 的 x；
+            // y 减去 loginColumn.y 是因为 Column 自身是居中摆放的。
+            x: passwordField.x + passwordField.width + 5 * config.Scale
+            y: loginColumn.y + passwordField.y + (passwordField.height - height) / 2
+
+            width: 24 * config.Scale
+            height: 24 * config.Scale
+
+            // 明文显示时是"眼睛+斜杠"（点击隐藏），隐藏时是普通眼睛（点击显示）。
+            // 路径里的 ../ 是因为 PixelImageButton 会把 source 当成
+            // 相对自身（Widgets/ 目录）的路径来解析。
+            iconSource: root.passwordRevealed
+                       ? "../Images/hide_password.png"
+                       : "../Images/show_password.png"
+
+            onClicked: {
+                buttonSound.stop()
+                buttonSound.play()
+                // 用 Image + MouseArea 而不是 Button，避免抢走输入框焦点，
+                // 这样虚拟键盘不会因为点眼睛而收起
+                root.passwordRevealed = !root.passwordRevealed
             }
         }
     }
@@ -370,6 +463,45 @@ Rectangle {
                 }
             }
 
+            Widgets.PixelSeparator {
+                visible: keyboardButton.visible
+            }
+
+            Widgets.PixelButton2 {
+                id: keyboardButton
+
+                visible: root.virtualKeyboardAvailable
+                width: 20 * config.Scale
+                height: 16 * config.Scale
+                anchors.verticalCenter: parent.verticalCenter
+
+                contentItem: Item {
+                    Image {
+                        anchors.centerIn: parent
+                        source: "Images/keyboard.png"
+                        width: 16 * config.Scale
+                        height: 10 * config.Scale
+                        fillMode: Image.PreserveAspectFit
+                        smooth: false
+                    }
+                }
+
+                onClicked: {
+                    buttonSound.stop()
+                    buttonSound.play()
+                    if (root.keyboardVisible) {
+                        Qt.inputMethod.hide()
+                    } else {
+                        // 必须先有接受输入的控件拿到焦点，虚拟键盘才允许弹出
+                        if (currentUserIndex === -1)
+                            usernameField.forceActiveFocus()
+                        else
+                            passwordField.forceActiveFocus()
+                        Qt.inputMethod.show()
+                    }
+                }
+            }
+            
             Widgets.PixelSeparator{}
 
             Item {
@@ -499,7 +631,7 @@ Rectangle {
         interval: 1000
         repeat: false
         onTriggered: {
-            loginSuccess()
+            loginFailure()
         }
     }
 
