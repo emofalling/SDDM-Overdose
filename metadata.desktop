@@ -2,7 +2,7 @@
 Name=SDDM OVERDOSE
 Name[zh_CN]=SDDM 重度依赖
 Name[zh_TW]=SDDM 重度依賴
-Description=A NEEDY GIRL OVERDOSE-style SDDM theme
+Description=A 'NEEDY GIRL OVERDOSE'-style SDDM theme
 Description[zh_CN]=《主播女孩重度依赖》风格的 SDDM 主题
 Description[zh_TW]=《主播女孩重度依賴》風格的 SDDM 主題
 Description[ja]=「NEEDY GIRL OVERDOSE」風のSDDMテーマ
@@ -16,6 +16,6 @@ ConfigFile=config.conf
 Screenshot=Previews/discover.png
 MainScript=Main.qml
 TranslationsDirectory=Translations
-Theme-Id=sddm-overdose-theme
+Theme-Id=sddm-needy-girl-overdose-theme
 Theme-API=2.0
 QtVersion=6
